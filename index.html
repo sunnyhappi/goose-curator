@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鹅伴运动 · 剧情选题策展人</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">鹅</div>
+    <div>
+      <div class="brand-title">鹅伴运动</div>
+      <div class="brand-sub">剧情选题策展人</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a class="nav-item active" data-page="dashboard"><span class="ico">◐</span>仪表盘</a>
+    <a class="nav-item" data-page="scripts"><span class="ico">◧</span>剧本库</a>
+    <a class="nav-item" data-page="hits"><span class="ico">◇</span>爆款基因库</a>
+    <a class="nav-item" data-page="generator"><span class="ico">✦</span>选题生成</a>
+    <a class="nav-item" data-page="analytics"><span class="ico">◭</span>数据分析</a>
+    <a class="nav-item" data-page="insights"><span class="ico">◎</span>用户洞察</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn-primary" onclick="openImportModal()" style="margin-bottom:6px">⇪ 批量导入剧本</button>
+    <button class="btn-ghost" onclick="exportData()">导出数据</button>
+    <button class="btn-ghost" onclick="importData()">导入数据</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none">
+  </div>
+</aside>
+
+<main class="main">
+
+<section class="page" id="page-dashboard">
+  <header class="page-head">
+    <h1>仪表盘</h1>
+    <div class="page-sub">剧本库整体健康度 · 四维分布 · 红蓝海识别</div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">剧本总数</div><div class="kpi-value" id="kpi-total">0</div><div class="kpi-trend up">已上线 <span id="kpi-online">0</span></div></div>
+    <div class="kpi"><div class="kpi-label">累计UV</div><div class="kpi-value" id="kpi-uv">0</div><div class="kpi-trend">已上线总和</div></div>
+    <div class="kpi"><div class="kpi-label">腾讯IP联动</div><div class="kpi-value" id="kpi-iplink">0</div><div class="kpi-trend">已联动剧本</div></div>
+    <div class="kpi"><div class="kpi-label">蓝海标签</div><div class="kpi-value" id="kpi-blue">0</div><div class="kpi-trend">空白可补</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>题材世界观分布</h3><span class="card-tag">四维之一</span></div><canvas id="chart-genre"></canvas></div>
+    <div class="card"><div class="card-head"><h3>知识点大类分布</h3><span class="card-tag">四维之一</span></div><canvas id="chart-knowledge"></canvas></div>
+    <div class="card"><div class="card-head"><h3>情感基调分布</h3><span class="card-tag">四维之一 · 多选</span></div><canvas id="chart-emotion"></canvas></div>
+    <div class="card"><div class="card-head"><h3>价值观分布</h3><span class="card-tag">四维之一</span></div><canvas id="chart-value"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>红蓝海识别</h3><span class="card-tag">不撞题决策依据</span></div>
+    <div class="redblue" id="redblue-container"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>已上线剧本累计UV Top 5</h3><span class="card-tag">主指标排行</span></div>
+    <div id="topRanking"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>腾讯IP联动看板</h3><span class="card-tag">汇报数据</span></div>
+    <div class="ip-board" id="ipBoard"></div>
+  </div>
+</section>
+
+<section class="page hidden" id="page-scripts">
+  <header class="page-head">
+    <h1>剧本库</h1>
+    <div class="page-sub">所有剧本的四维档案 · 状态追踪</div>
+    <button class="btn-ghost" onclick="openImportModal()">⇪ 批量导入</button>
+    <button class="btn-primary" onclick="openScriptModal()">+ 新增剧本</button>
+  </header>
+
+  <div class="filter-bar">
+    <input class="search-input" id="searchInput" placeholder="搜索剧本名 / 关键词…">
+    <select class="filter-select" id="filterStatus"><option value="">所有状态</option><option>构思</option><option>立项</option><option>制作中</option><option>已上线</option></select>
+    <select class="filter-select" id="filterGenre"><option value="">所有题材</option></select>
+    <select class="filter-select" id="filterKnowledge"><option value="">所有知识点</option></select>
+    <select class="filter-select" id="filterIPLink"><option value="">所有联动状态</option></select>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+
+  <div class="script-grid" id="scriptList"></div>
+</section>
+
+<section class="page hidden" id="page-hits">
+  <header class="page-head">
+    <h1>爆款基因库</h1>
+    <div class="page-sub">迪士尼式 10 字段拆解 · 可迁移要素</div>
+    <button class="btn-primary" onclick="openHitModal()">+ 新增拆解</button>
+  </header>
+  <div class="hit-grid" id="hitList"></div>
+</section>
+
+<section class="page hidden" id="page-generator">
+  <header class="page-head">
+    <h1>选题生成</h1>
+    <div class="page-sub">题材诊断 + 爆款基因 + 数据加权 → 不撞题候选</div>
+  </header>
+  <div class="card">
+    <div class="card-head"><h3>设定生成条件</h3></div>
+    <div class="gen-form">
+      <div class="form-row"><label>题材世界观</label><select id="gen-genre"><option value="auto">蓝海推荐（自动）</option></select></div>
+      <div class="form-row"><label>知识点大类</label><select id="gen-knowledge"><option value="auto">蓝海推荐（自动）</option></select></div>
+      <div class="form-row"><label>价值观</label><select id="gen-value"><option value="auto">蓝海推荐（自动）</option></select></div>
+      <div class="form-row"><label>情感基调</label><select id="gen-emotion"><option value="auto">蓝海推荐（自动）</option></select></div>
+      <div class="form-row"><label>联动倾向</label><select id="gen-iplink"><option value="auto">不限</option><option value="必须联动">优先腾讯IP联动</option><option value="原创">优先原创</option></select></div>
+      <div class="form-row"><label>候选数量</label><select id="gen-count"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></div>
+      <button class="btn-primary btn-lg" onclick="generateProposals()">生成候选选题</button>
+    </div>
+  </div>
+  <div id="proposalResults"></div>
+</section>
+
+<section class="page hidden" id="page-analytics">
+  <header class="page-head">
+    <h1>数据分析</h1>
+    <div class="page-sub">基于真实数据 · 累计UV 主指标 + 跳过率/漏斗（陆续录入）</div>
+  </header>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">已上线剧本</div><div class="kpi-value" id="an-online-count">0</div><div class="kpi-trend">已收集UV</div></div>
+    <div class="kpi"><div class="kpi-label">累计UV总和</div><div class="kpi-value" id="an-total-uv">0</div><div class="kpi-trend">所有剧本</div></div>
+    <div class="kpi"><div class="kpi-label">单剧本平均UV</div><div class="kpi-value" id="an-avg-uv">0</div><div class="kpi-trend">已上线</div></div>
+    <div class="kpi"><div class="kpi-label">联动IP命中率</div><div class="kpi-value" id="an-ip-rate">0%</div><div class="kpi-trend">汇报指标</div></div>
+  </div>
+  <div class="card insight-card">
+    <div class="card-head"><h3>核心洞察</h3><span class="card-tag">系统自动总结</span></div>
+    <div id="autoInsights"></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>各题材世界观 · 平均UV</h3><span class="card-tag">看哪些题材真的火</span></div><canvas id="chart-an-genre"></canvas></div>
+    <div class="card"><div class="card-head"><h3>各知识点大类 · 平均UV</h3><span class="card-tag">看哪类知识更受欢迎</span></div><canvas id="chart-an-knowledge"></canvas></div>
+    <div class="card"><div class="card-head"><h3>各价值观 · 平均UV</h3><span class="card-tag">看哪种价值观更有共鸣</span></div><canvas id="chart-an-value"></canvas></div>
+    <div class="card"><div class="card-head"><h3>各情感基调 · 平均UV</h3><span class="card-tag">情感打动用户的强度</span></div><canvas id="chart-an-emotion"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>剧本UV分平台对比</h3><span class="card-tag">高通+华为+小米 vs 小天才Rtos</span></div>
+    <canvas id="chart-an-platform"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>剧本数据明细表</h3><span class="card-tag">按累计UV排序</span></div>
+    <div class="data-table-wrap">
+      <table class="data-table" id="scriptDataTable"><thead><tr>
+        <th>剧本名</th><th>题材</th><th>知识点</th><th>高华小UV</th><th>Rtos UV</th><th>累计UV</th><th>跳过率</th><th>综合分</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="page hidden" id="page-insights">
+  <header class="page-head">
+    <h1>用户洞察</h1>
+    <div class="page-sub">小红书/应用商店/客服反馈关键词聚类 · 高频需求识别</div>
+    <button class="btn-primary" onclick="openInsightModal()">+ 录入反馈</button>
+  </header>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">已收录反馈</div><div class="kpi-value" id="ki-count">0</div><div class="kpi-trend">条</div></div>
+    <div class="kpi"><div class="kpi-label">关键词数</div><div class="kpi-value" id="ki-keywords">0</div><div class="kpi-trend">去重统计</div></div>
+    <div class="kpi"><div class="kpi-label">来源数</div><div class="kpi-value" id="ki-sources">0</div><div class="kpi-trend">渠道</div></div>
+    <div class="kpi"><div class="kpi-label">最近一条</div><div class="kpi-value" id="ki-latest" style="font-size:14px">-</div><div class="kpi-trend">来源</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>高频需求 Top 10</h3><span class="card-tag">用户在喊什么</span></div><div id="needsList"></div></div>
+    <div class="card"><div class="card-head"><h3>关键词云</h3><span class="card-tag">字体大小=频次</span></div><div class="wordcloud" id="wordcloud"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>反馈明细</h3><span class="card-tag">最近录入</span></div>
+    <div id="insightList"></div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast hidden" id="toast"></div>
+
+<div class="modal hidden" id="scriptModal">
+  <div class="modal-content">
+    <div class="modal-head"><h2 id="scriptModalTitle">新增剧本</h2><span class="close" onclick="closeModal('scriptModal')">×</span></div>
+    <div class="modal-body">
+      <input type="hidden" id="script-id">
+      <div class="form-divider"><span>基础信息</span></div>
+      <div class="form-row"><label>剧本名 *</label><input id="script-name" placeholder="例：神域字典"></div>
+      <div class="form-row"><label>梗概</label><textarea id="script-summary" rows="3" placeholder="一段话讲清楚剧情主线"></textarea></div>
+      <div class="form-row inline-row">
+        <div class="form-row"><label>状态 *</label><select id="script-status"><option>构思</option><option>立项</option><option>制作中</option><option>已上线</option></select></div>
+        <div class="form-row"><label>等级</label><select id="script-level"><option>普通</option><option>A级</option><option>S级</option></select></div>
+      </div>
+      <div class="form-divider"><span>四维标签</span></div>
+      <div class="form-row"><label>题材世界观 *</label><select id="script-genre"></select></div>
+      <div class="form-row"><label>知识点大类 *</label><select id="script-knowledge"></select></div>
+      <div class="form-row"><label>知识点子标签</label><input id="script-knowledgeSub" placeholder="例：足球、传球、团队配合（自由输入，逗号分隔）"></div>
+      <div class="form-row"><label>情感基调 * <span class="hint">(可多选 1-3 个)</span></label>
+        <div class="checkbox-group" id="script-emotion-group"></div>
+      </div>
+      <div class="form-row"><label>价值观主题 *</label><select id="script-value"></select></div>
+      <div class="form-divider"><span>腾讯IP联动</span></div>
+      <div class="form-row"><label>联动状态</label><select id="script-linkStatus"></select></div>
+      <div class="form-row"><label>腾讯游戏IP <span class="hint">(可多选)</span></label>
+        <div class="checkbox-group small" id="script-ips-group"></div>
+      </div>
+      <div class="form-divider" id="dataFieldsDivider"><span>已上线数据（仅"已上线"状态需填）</span></div>
+      <div id="dataFieldsBlock">
+        <div class="data-grid">
+          <div class="form-row"><label>累计UV - 高通+华为+小米</label><input type="number" id="script-uvHQHM" placeholder="例：1305767"></div>
+          <div class="form-row"><label>累计UV - 小天才Rtos</label><input type="number" id="script-uvRtos" placeholder="例：2083059"></div>
+          <div class="form-row"><label>跳过率 (%) <span class="hint">可选</span></label><input type="number" id="script-skipRate" min="0" max="100" step="0.1"></div>
+          <div class="form-row"><label>通关率 (%) <span class="hint">可选 仅作预警</span></label><input type="number" id="script-passRate" min="0" max="100" step="0.1"></div>
+          <div class="form-row"><label>上线日期</label><input type="date" id="script-onlineDate"></div>
+        </div>
+        <div class="form-divider sub"><span>层级转化漏斗（可选）</span></div>
+        <div class="data-grid">
+          <div class="form-row"><label>参与剧情</label><input type="number" id="script-fh-1"></div>
+          <div class="form-row"><label>进入章节</label><input type="number" id="script-fh-2"></div>
+          <div class="form-row"><label>进入关卡</label><input type="number" id="script-fh-3"></div>
+          <div class="form-row"><label>挑战Boss</label><input type="number" id="script-fh-4"></div>
+        </div>
+        <div class="form-divider sub"><span>剧情推进漏斗（可选）</span></div>
+        <div class="data-grid">
+          <div class="form-row"><label>第1幕</label><input type="number" id="script-fc-1"></div>
+          <div class="form-row"><label>第2幕</label><input type="number" id="script-fc-2"></div>
+          <div class="form-row"><label>第3幕</label><input type="number" id="script-fc-3"></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('scriptModal')">取消</button><button class="btn-primary" onclick="saveScript()">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="hitModal">
+  <div class="modal-content">
+    <div class="modal-head"><h2 id="hitModalTitle">新增爆款拆解</h2><span class="close" onclick="closeModal('hitModal')">×</span></div>
+    <div class="modal-body">
+      <input type="hidden" id="hit-id">
+      <div class="form-row"><label>作品名 *</label><input id="hit-name" placeholder="例：小猪佩奇"></div>
+      <div class="form-row"><label>题材类型</label><input id="hit-genre" placeholder="家庭/动物"></div>
+      <div class="form-row"><label>目标年龄</label><input id="hit-age" placeholder="3-6岁"></div>
+      <div class="form-row"><label>核心冲突</label><textarea id="hit-conflict" rows="2"></textarea></div>
+      <div class="form-row"><label>情感钩子</label><input id="hit-hook"></div>
+      <div class="form-row"><label>价值观</label><input id="hit-value"></div>
+      <div class="form-row"><label>人物弧光</label><textarea id="hit-arc" rows="2"></textarea></div>
+      <div class="form-row"><label>视觉/动作记忆点</label><input id="hit-visual"></div>
+      <div class="form-row"><label>台词金句</label><input id="hit-quote"></div>
+      <div class="form-row"><label>爆款要素归因</label><textarea id="hit-reason" rows="2"></textarea></div>
+      <div class="form-row"><label>可迁移到鹅伴的元素 *</label><textarea id="hit-transfer" rows="3"></textarea></div>
+      <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('hitModal')">取消</button><button class="btn-primary" onclick="saveHit()">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="insightModal">
+  <div class="modal-content">
+    <div class="modal-head"><h2>录入用户反馈</h2><span class="close" onclick="closeModal('insightModal')">×</span></div>
+    <div class="modal-body">
+      <div class="form-row"><label>来源 *</label><select id="insight-source"><option>小红书评论</option><option>应用商店</option><option>客服反馈</option><option>UGC视频文案</option><option>家长群</option><option>其他</option></select></div>
+      <div class="form-row"><label>反馈内容 *</label><textarea id="insight-content" rows="4" placeholder="可粘贴单条或多条，多条用换行分隔"></textarea></div>
+      <div class="form-row"><label>关键词标签</label><input id="insight-tags" placeholder="逗号分隔，如：想要恐龙,女孩向,治愈"></div>
+      <div class="form-row"><label>关联剧本</label><select id="insight-relate"><option value="">不关联</option></select></div>
+      <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('insightModal')">取消</button><button class="btn-primary" onclick="saveInsight()">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="importModal">
+  <div class="modal-content modal-lg">
+    <div class="modal-head"><h2>批量导入剧本（自动四维分析）</h2><span class="close" onclick="closeModal('importModal')">×</span></div>
+    <div class="modal-body">
+      <div class="import-tab-bar">
+        <button class="import-tab active" data-tab="paste" onclick="switchImportTab('paste')">单部分析</button>
+        <button class="import-tab" data-tab="batch" onclick="switchImportTab('batch')">表格批量</button>
+        <button class="import-tab" data-tab="file" onclick="switchImportTab('file')">文件上传</button>
+      </div>
+
+      <div class="import-tab-panel" id="import-panel-paste">
+        <div class="form-row"><label>剧本名 *</label><input id="import-paste-name" placeholder="例：奇幻飞车"></div>
+        <div class="form-row">
+          <label>剧本内容（剧情简介+分幕分章节，越详细越准）*</label>
+          <textarea id="import-paste-content" rows="14" placeholder="把剧情完整文本粘贴进来——可以是剧本梗概、分幕结构、关卡设计、台词等任意片段。系统会自动从中识别题材、知识点、情感基调、价值观，并提示腾讯IP联动机会。"></textarea>
+        </div>
+        <div class="import-result hidden" id="import-paste-result"></div>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="closeModal('importModal')">取消</button>
+          <button class="btn-primary" onclick="analyzeAndPreview()">⚡ 自动分析四维</button>
+          <button class="btn-primary hidden" id="confirmImportBtn" onclick="confirmImport()">确认导入</button>
+        </div>
+      </div>
+
+      <div class="import-tab-panel hidden" id="import-panel-batch">
+        <div class="form-row">
+          <label>表格批量录入（每行一部，列用 | 分隔）</label>
+          <div class="hint" style="margin-bottom:8px">列顺序：<b>剧本名 | 简介 | 状态(构思/立项/制作中/已上线) | 高华小UV | RtosUV | 跳过率 | 通关率 | 联动状态 | 腾讯IP</b><br>四维标签会自动从"简介"分析；若已知具体值，可在简介后追加 [题材:xx] [知识点:xx] [情感:xx/xx] [价值观:xx]</div>
+          <textarea id="import-batch-content" rows="10" placeholder="示例：
+神域字典 | 古风世界汉字守护者用运动唤醒字灵 | 立项 |  |  |  |  | 待评估 | 原创无IP
+奇幻飞车 | 小赛车手的冒险闯关故事 | 已上线 | 200000 | 350000 | 8 | 65 | 已联动 | QQ飞车
+明朝小英雄 | 穿越到明朝的少年学习历史 [题材:历史穿越] [知识点:历史类] [情感:热血燃情/勇气突破] [价值观:勇气突破] | 制作中 |  |  |  |  | 规划中 | 王者荣耀"></textarea>
+        </div>
+        <div class="import-result hidden" id="import-batch-result"></div>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="closeModal('importModal')">取消</button>
+          <button class="btn-primary" onclick="batchImport()">批量分析并导入</button>
+        </div>
+      </div>
+
+      <div class="import-tab-panel hidden" id="import-panel-file">
+        <div class="form-row">
+          <label>上传剧本文件（支持 .txt / .md）</label>
+          <input type="file" id="import-file-input" accept=".txt,.md" multiple>
+          <div class="hint" style="margin-top:6px">文件名将作为剧本名 · 文件内容作为剧本梗概自动分析<br>.docx / .xlsx 暂不支持，请复制文本到"单部分析"页签</div>
+        </div>
+        <div id="import-file-result"></div>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="closeModal('importModal')">取消</button>
+          <button class="btn-primary" onclick="parseFiles()">解析并导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
